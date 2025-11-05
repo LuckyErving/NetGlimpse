@@ -30,9 +30,21 @@ jobs:
         echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
         echo "Version: $VERSION"
     
-    - name: Build Swift Package
+    - name: Build Swift Package (arm64)
       run: |
-        swift build -c release --arch arm64 --arch x86_64
+        swift build -c release --arch arm64
+    
+    - name: Build Swift Package (x86_64)
+      run: |
+        swift build -c release --arch x86_64
+    
+    - name: Create Universal Binary
+      run: |
+        # 创建通用二进制
+        lipo -create \
+          .build/arm64-apple-macosx/release/NetGlimpse \
+          .build/x86_64-apple-macosx/release/NetGlimpse \
+          -output NetGlimpse
     
     - name: Create App Bundle
       run: |
@@ -41,7 +53,7 @@ jobs:
         mkdir -p NetGlimpse.app/Contents/Resources
         
         # 复制可执行文件
-        cp .build/release/NetGlimpse NetGlimpse.app/Contents/MacOS/
+        cp NetGlimpse NetGlimpse.app/Contents/MacOS/
         
         # 复制 Info.plist
         cp Info.plist NetGlimpse.app/Contents/
